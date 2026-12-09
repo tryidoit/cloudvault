@@ -1,4 +1,5 @@
 package com.cloudvault.client;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVault;
 import com.cloudvault.CloudVaultCore;
@@ -10,7 +11,7 @@ import com.cloudvault.cloud.s3.S3Provider;
 import com.cloudvault.notification.NotificationSink;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.toasts.SystemToast;
+
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -87,7 +88,7 @@ public final class ClientBridge {
 	/** Closes the open world and returns to the title screen (the "Leave world" choice of the lock warning). Minecraft API: verify in game. */
 	public static void leaveWorld() {
 		Minecraft mc = Minecraft.getInstance();
-		mc.execute(() -> mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false));
+		mc.execute(() -> Compat.leaveWorld(mc));
 	}
 
 	public static void clipboard(String text) { Minecraft.getInstance().keyboardHandler.setClipboard(text == null ? "" : text); }
@@ -116,13 +117,12 @@ public final class ClientBridge {
 	}
 
 	// ---- GUI helpers ----
-	public static void open(Screen s) { Minecraft mc = Minecraft.getInstance(); mc.execute(() -> mc.gui.setScreen(s)); }
+	public static void open(Screen s) { Minecraft mc = Minecraft.getInstance(); mc.execute(() -> Compat.setScreen(mc, s)); }
 
 	public static void toast(String title, String message) {
 		Minecraft mc = Minecraft.getInstance();
 		if (core != null && !core.config.notifications) return;
-		mc.execute(() -> mc.gui.toastManager().addToast(
-			new SystemToast(SystemToast.SystemToastId.NARRATOR_TOGGLE, Component.literal(title), Component.literal(message))));
+		mc.execute(() -> Compat.toast(mc, title, message));
 	}
 
 	// ---- world access ----

@@ -2,7 +2,7 @@ package com.cloudvault.client.gui;
 
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.cloud.google.BuiltInOAuth;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -40,7 +40,7 @@ public class MirrorScreen extends BaseScreen {
 
 	@Override public void onClose() { if (!newSecret.isBlank()) { ClientBridge.core.secrets.set("mirror.s3.secret", newSecret.trim()); newSecret = ""; } super.onClose(); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		var m = ClientBridge.core.config.mirror;
 		centered(g, m.enabled ? "Second destination is ON (" + m.type + ")" : "Second destination is OFF (switch it on on the page before)", 26, m.enabled ? GREEN : GREY);
 		if (m.type.equals("s3")) left(g, ClientBridge.core.secrets.has("mirror.s3.secret") ? "Secret key (saved - type to replace)" : "Secret key", this.width / 2 - 130, 48, GREY);

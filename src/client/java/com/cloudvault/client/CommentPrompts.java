@@ -1,4 +1,5 @@
 package com.cloudvault.client;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.backup.BackupType;
 import com.cloudvault.client.gui.CommentScreen;
@@ -36,7 +37,7 @@ public final class CommentPrompts {
 		synchronized (QUEUE) { if (open || QUEUE.isEmpty()) return; p = QUEUE.peek(); }
 		boolean leave = p.type() == BackupType.SESSION_LEAVE;
 		boolean inWorld = ClientBridge.core.inWorld();
-		Screen cur = mc.gui.screen();
+		Screen cur = Compat.screen(mc);
 		long age = System.currentTimeMillis() - p.created();
 
 		if (!leave && !inWorld) { resolve(p, null); return; }                       // the world is gone: nothing left to back up
@@ -46,7 +47,7 @@ public final class CommentPrompts {
 			: (cur == null || cur instanceof PauseScreen);
 		if (!ready) return;
 		synchronized (QUEUE) { QUEUE.poll(); open = true; }
-		mc.gui.setScreen(new CommentScreen(cur, p.type(), p.world(), c -> { open = false; p.done().accept(c); }));
+		Compat.setScreen(mc, new CommentScreen(cur, p.type(), p.world(), c -> { open = false; p.done().accept(c); }));
 	}
 
 	private static boolean isWorldList(Screen s) { return s != null && s.getClass().getName().endsWith("SelectWorldScreen"); }

@@ -94,3 +94,10 @@ Needs JDK 21. The mod jar appears in `build/libs`.
 
 ## Google Drive sign-in
 Google OAuth credentials are not part of this repository. Copy `src/main/resources/cloudvault-oauth.properties.example` to `cloudvault-oauth.properties` and fill in your own Desktop-app client before building, or use S3-compatible storage / a folder instead.
+
+## Supported Minecraft versions (Fabric)
+
+One jar per version family, all in the Releases page: 1.20.1, 1.20.2, 1.20.3-1.20.4, 1.20.5-1.21.1, 1.21.2-1.21.5, 1.21.6-1.21.8, 1.21.9-1.21.10, 1.21.11, 26.1-26.1.2, 26.2, 26.3, 26.4 (built against 26.4-rc-2; final not out yet).
+Every version compiles; in-game testing is still manual (MANUAL_TESTS.md).
+
+Build: `tools/build.sh <mc-version>...` (needs JDK 25 to run Gradle). Version data: `tools/matrix.py` -> `versions.json`. Version-specific Minecraft calls live in `compat/<family>/`.

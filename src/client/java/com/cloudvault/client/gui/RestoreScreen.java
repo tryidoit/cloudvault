@@ -1,11 +1,12 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.backup.BackupManager;
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.backup.BackupType;
 import com.cloudvault.client.ClientBridge;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.nio.file.Files;
@@ -31,7 +32,7 @@ public class RestoreScreen extends BaseScreen {
 		int cx = this.width / 2;
 		btn("Restore as New World (recommended)", cx - 120, 70, 240, () -> {
 			BackupManager.Request safety = safetyRequest();
-			this.minecraft.gui.setScreen(parent);
+			Compat.setScreen(this.minecraft, parent);
 			background("restore", () -> {
 				ClientBridge.toast("CloudVault", "Verifying and restoring...");
 				Path p = ClientBridge.core.restore.restoreAsNew(b, ClientBridge.savesDir(), safety);
@@ -41,7 +42,7 @@ public class RestoreScreen extends BaseScreen {
 		var replace = btn("Replace Current World", cx - 120, 100, 240, () -> {
 			BackupManager.Request safety = safetyRequest();
 			if (safety == null) { ClientBridge.toast("CloudVault", "World folder not found - use Restore as New World"); return; }
-			this.minecraft.gui.setScreen(new CvConfirmScreen(parent, "REPLACE WORLD?", List.of(
+			Compat.setScreen(this.minecraft, new CvConfirmScreen(parent, "REPLACE WORLD?", List.of(
 				"This replaces \"" + b.worldName + "\" with the backup from " + BackupBrowserScreen.date(b) + ".",
 				"A safety backup is made first, and the old folder is kept in cloudvault/replaced.",
 				"Anything played since that backup will be rolled back."), "Replace", true, () -> background("replace", () -> {
@@ -51,10 +52,10 @@ public class RestoreScreen extends BaseScreen {
 				})));
 		});
 		replace.active = !ClientBridge.core.inWorld(); // never replace a world that is currently open
-		btn("Cancel", cx - 50, this.height - 26, 100, () -> this.minecraft.gui.setScreen(parent));
+		btn("Cancel", cx - 50, this.height - 26, 100, () -> Compat.setScreen(this.minecraft, parent));
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		centered(g, b.worldName + " - " + BackupBrowserScreen.date(b) + " (" + b.backupType.label() + ")", 30, WHITE);
 		centered(g, "The backup is verified first, and your current world is backed up before anything changes.", 44, GREY);
 		if (ClientBridge.core.inWorld()) centered(g, "To replace a world, leave it first (go to the title screen).", 126, YELLOW);

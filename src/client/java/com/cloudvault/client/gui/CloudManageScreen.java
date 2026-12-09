@@ -1,10 +1,11 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.cloud.CloudProvider;
 import com.cloudvault.cloud.StorageManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Cloud status, usage, refresh, open folder, reconnect / switch account. All network work runs off the game thread. */
@@ -27,10 +28,10 @@ public class CloudManageScreen extends BaseScreen {
 		btn("Switch account", cx + 3, y, w, this::switchAccount); y += 24;
 		btn("Retry pending/failed uploads", cx - w - 3, y, w, () -> { int n = core().cloud.retryAll(); ClientBridge.toast("CloudVault", n == 0 ? "Nothing to retry" : "Retrying " + n + " backup(s)"); });
 		btn("Test connection", cx + 3, y, w, this::loadInfo); y += 24;
-		btn("Cloud settings...", cx - w - 3, y, w, () -> this.minecraft.gui.setScreen(PageTree.open(this, "Cloud/Storage")));
-		btn("Storage...", cx + 3, y, w, () -> this.minecraft.gui.setScreen(new StorageScreen(this))); y += 24;
-		btn("Import backups from cloud...", cx - w - 3, y, w, () -> this.minecraft.gui.setScreen(new ImportScreen(this)));
-		btn("Worlds and reset...", cx + 3, y, w, () -> this.minecraft.gui.setScreen(new WorldsScreen(this)));
+		btn("Cloud settings...", cx - w - 3, y, w, () -> Compat.setScreen(this.minecraft, PageTree.open(this, "Cloud/Storage")));
+		btn("Storage...", cx + 3, y, w, () -> Compat.setScreen(this.minecraft, new StorageScreen(this))); y += 24;
+		btn("Import backups from cloud...", cx - w - 3, y, w, () -> Compat.setScreen(this.minecraft, new ImportScreen(this)));
+		btn("Worlds and reset...", cx + 3, y, w, () -> Compat.setScreen(this.minecraft, new WorldsScreen(this)));
 		btn("Done", cx - 50, this.height - 26, 100, this::onClose);
 		loadInfo();
 	}
@@ -82,7 +83,7 @@ public class CloudManageScreen extends BaseScreen {
 	}
 
 	private void switchAccount() {
-		if ("s3".equals(core().config.cloudProvider)) { this.minecraft.gui.setScreen(new S3SettingsScreen(this)); return; }
+		if ("s3".equals(core().config.cloudProvider)) { Compat.setScreen(this.minecraft, new S3SettingsScreen(this)); return; }
 		guarded("cloud-switch", () -> {
 			ClientBridge.provider().signOut(); // sign-in below lets you pick a different Google account
 			ClientBridge.provider().authenticate();
@@ -92,7 +93,7 @@ public class CloudManageScreen extends BaseScreen {
 		});
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int x = this.width / 2 - 157, y = 28;
 		left(g, "Provider: " + ClientBridge.providerName(), x, y, WHITE); y += 12;
 		left(g, (connected ? "Connected: " : "Not connected: ") + account, x, y, connected ? GREEN : YELLOW); y += 12;

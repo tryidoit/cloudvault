@@ -1,8 +1,9 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.account.AccountManager;
 import com.cloudvault.client.ClientBridge;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ public class AccountScreen extends BaseScreen {
 		int cx = this.width / 2, y = 40;
 		boolean on = acc().enabled();
 		btn("CloudVault account: " + (on ? "ON" : "OFF"), cx - 150, y, 300, () -> {
-			if (on) this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Turn the account off?", List.of("Settings stop syncing from this computer.", "Delete this computer's settings file from the cloud too?"), "Turn off and delete file", false, () -> { acc().disable(true); rebuildNext = true; refresh(); }));
+			if (on) Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Turn the account off?", List.of("Settings stop syncing from this computer.", "Delete this computer's settings file from the cloud too?"), "Turn off and delete file", false, () -> { acc().disable(true); rebuildNext = true; refresh(); }));
 			else { note = "Creating this computer's settings file..."; background("account-on", () -> { try { acc().enable(); note = "On"; } catch (Exception e) { note = "Failed: " + Fmt.clip(e.getMessage(), 60); } refresh(); }); }
 		}, "Keeps your settings in a file in your cloud so another computer can set itself up from it. Updated every time you change a setting.");
 		y += 24;
@@ -56,7 +57,7 @@ public class AccountScreen extends BaseScreen {
 		for (int i = pageIdx * PAGE; i < Math.min(list.size(), (pageIdx + 1) * PAGE); i++) {
 			final var p = list.get(i);
 			if (!p.mine()) btn("Use these", cx + 20, y, 70, () -> load(p), "Copies the settings of this computer onto this one. Your cloud login and the world list stay as they are.");
-			btn("Delete", cx + 92, y, 58, () -> this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Delete settings file?", List.of(p.fileName()), "Delete", false, () -> background("account-del", () -> { try { acc().deleteProfile(p); } catch (Exception e) { note = "Failed: " + Fmt.clip(e.getMessage(), 60); } refresh(); }))));
+			btn("Delete", cx + 92, y, 58, () -> Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Delete settings file?", List.of(p.fileName()), "Delete", false, () -> background("account-del", () -> { try { acc().deleteProfile(p); } catch (Exception e) { note = "Failed: " + Fmt.clip(e.getMessage(), 60); } refresh(); }))));
 			y += 30;
 		}
 		btn("< Prev", cx - 150, this.height - 26, 60, () -> { pageIdx = Math.max(0, pageIdx - 1); rebuild(); });
@@ -76,7 +77,7 @@ public class AccountScreen extends BaseScreen {
 		});
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int cx = this.width / 2, y = 66;
 		left(g, acc().password().isEmpty() ? "Account password (empty = keys stay on this computer)" : "Account password (set - type a new one to change)", cx - 150, 64, GREY);
 		y = 130;

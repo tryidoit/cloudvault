@@ -1,4 +1,5 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.settings.SettingsRegistry;
@@ -35,5 +36,5 @@ public class AdvancedWizardScreen extends PageScreen {
 		btn("Exit setup", cx + 30, this.height - 26, 80, this::onClose);
 	}
 
-	private void go(int i) { ClientBridge.settingsChanged(); this.minecraft.gui.setScreen(new AdvancedWizardScreen(exit, keys, i)); }
+	private void go(int i) { ClientBridge.settingsChanged(); Compat.setScreen(this.minecraft, new AdvancedWizardScreen(exit, keys, i)); }
 }

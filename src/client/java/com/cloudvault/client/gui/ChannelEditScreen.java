@@ -3,7 +3,7 @@ package com.cloudvault.client.gui;
 import com.cloudvault.alerts.AlertManager;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.config.AlertSettings;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -47,7 +47,7 @@ public class ChannelEditScreen extends BaseScreen {
 		btn("Done", cx - 50, this.height - 26, 100, this::onClose);
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int l = this.width / 2 - 155;
 		left(g, "Name (for your own reference)", l, 34, GREY);
 		List<String> fields = AlertManager.FIELDS.getOrDefault(ch.type, List.of());

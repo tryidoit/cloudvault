@@ -1,7 +1,8 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.backup.BackupType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -39,14 +40,14 @@ public class CommentScreen extends BaseScreen {
 	private void finish(String result) {
 		if (finished) return;
 		finished = true;
-		this.minecraft.gui.setScreen(parent);
+		Compat.setScreen(this.minecraft, parent);
 		done.accept(result);
 	}
 
 	/** Esc: the backup still happens, just without a comment (a backup is never lost silently). */
 	@Override public void onClose() { finish(""); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int cx = this.width / 2, y = this.height / 2 - 52;
 		centered(g, "Comment for the " + type.label() + " backup", y, WHITE);
 		String w = world == null ? "" : world.length() > 40 ? world.substring(0, 39) + "..." : world;

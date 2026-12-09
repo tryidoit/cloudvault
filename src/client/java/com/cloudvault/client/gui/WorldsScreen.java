@@ -1,11 +1,12 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.backup.BackupType;
 import com.cloudvault.backup.BackupManager;
 import com.cloudvault.client.ClientBridge;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.io.IOException;
@@ -64,16 +65,16 @@ public class WorldsScreen extends BaseScreen {
 			btn(r.disabled() ? "[ ]" : "[x]", cx - 205, y + 6, 24, () -> { core().setWorldEnabled(idOf(r), r.name(), r.disabled()); load(); rebuild(); });
 			var bu = btn("Back up", cx - 5, y + 6, 52, () -> backUp(r));
 			bu.active = !r.disabled();
-			var br = btn("Backups", cx + 49, y + 6, 56, () -> this.minecraft.gui.setScreen(new BackupBrowserScreen(this, r.id())));
+			var br = btn("Backups", cx + 49, y + 6, 56, () -> Compat.setScreen(this.minecraft, new BackupBrowserScreen(this, r.id())));
 			br.active = r.count() > 0;
 			var rs = btn("Reset", cx + 107, y + 6, 44, () -> ResetFlow.start(this, r.id(), r.name()));
 			rs.active = r.count() > 0 && !core().inWorld();
-			btn("Settings", cx + 153, y + 6, 52, () -> this.minecraft.gui.setScreen(new WorldSettingsScreen(this, idOf(r), r.name())));
+			btn("Settings", cx + 153, y + 6, 52, () -> Compat.setScreen(this.minecraft, new WorldSettingsScreen(this, idOf(r), r.name())));
 			y += 38;
 		}
 		btn("< Prev", cx - 205, this.height - 26, 60, () -> { pageIdx = Math.max(0, pageIdx - 1); rebuild(); });
 		btn("Next >", cx - 141, this.height - 26, 60, () -> { pageIdx++; if (pageIdx > (Math.max(1, rows.size()) - 1) / PAGE) pageIdx = (Math.max(1, rows.size()) - 1) / PAGE; rebuild(); });
-		btn("Import from cloud", cx - 75, this.height - 26, 120, () -> this.minecraft.gui.setScreen(new ImportScreen(this)));
+		btn("Import from cloud", cx - 75, this.height - 26, 120, () -> Compat.setScreen(this.minecraft, new ImportScreen(this)));
 		btn("Done", cx + 135, this.height - 26, 70, this::onClose);
 	}
 
@@ -100,7 +101,7 @@ public class WorldsScreen extends BaseScreen {
 		wasBusy = busy || rebuildLater;
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int cx = this.width / 2, y = 34;
 		if (rows.isEmpty()) { centered(g, "No worlds found on this computer.", 60, GREY); return; }
 		for (int i = pageIdx * PAGE; i < Math.min(rows.size(), (pageIdx + 1) * PAGE); i++) {

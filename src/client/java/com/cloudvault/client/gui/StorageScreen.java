@@ -1,9 +1,10 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.cloud.StorageManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public class StorageScreen extends BaseScreen {
 	@Override protected void init() {
 		header();
 		int cx = this.width / 2, w = 240, y = this.height - 124;
-		btn("Free disk space: remove local copies of uploaded backups", cx - w / 2, y, w, () -> this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Free disk space?",
+		btn("Free disk space: remove local copies of uploaded backups", cx - w / 2, y, w, () -> Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Free disk space?",
 			List.of("Deletes the local ZIP of every backup that is verified in the cloud.", "They stay in the cloud and download again when needed."), "Free space", false,
 			() -> background("storage-free", () -> { long b = core().storage.clearLocalCopiesOfUploaded(); ClientBridge.toast("CloudVault", "Freed " + StorageManager.human(b)); load(); })))); y += 24;
 		btn("Clean temporary files", cx - w / 2, y, w, () -> background("storage-temp", () -> {
@@ -37,7 +38,7 @@ public class StorageScreen extends BaseScreen {
 
 	private void load() { background("storage-report", () -> report = core().storage.report()); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		StorageManager.Report r = report;
 		int x = this.width / 2 - 120, y = 28;
 		if (r == null) { left(g, "Reading storage...", x, y, GREY); return; }

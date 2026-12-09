@@ -4,7 +4,7 @@ import com.cloudvault.CloudVaultCore;
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.restore.RestoreTester;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -61,7 +61,7 @@ public class BackupDetailsScreen extends BaseScreen {
 
 	@Override public void onClose() { commitNote(); super.onClose(); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int x = this.width / 2 - 200, y = 26;
 		String test = b.testedAt == 0 ? "never tested" : b.testResult + "  (" + BackupBrowserScreen.date(b.testedAt) + ")";
 		int testColor = b.testedAt == 0 ? GREY : "OK".equals(b.testResult) ? GREEN : b.testResult.startsWith("FAILED") ? RED : GREY;

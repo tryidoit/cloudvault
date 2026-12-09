@@ -1,10 +1,11 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.cloud.google.BuiltInOAuth;
 import com.cloudvault.config.BackupSettings;
 import com.cloudvault.config.CloudVaultConfig;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
@@ -49,14 +50,14 @@ public class QuickWizardScreen extends BaseScreen {
 			case 1 -> {
 				boolean s3 = "s3".equals(cfg().cloudProvider);
 				btn("Cloud: " + ClientBridge.providerName() + " (click to change)", x, 48, 260, () -> { ClientBridge.selectProvider(s3 ? "google_drive" : "s3"); found = -1; note = ""; rebuild(); });
-				if (s3) btn("Enter storage details...", x, 72, 260, () -> this.minecraft.gui.setScreen(new S3SettingsScreen(this)));
+				if (s3) btn("Enter storage details...", x, 72, 260, () -> Compat.setScreen(this.minecraft, new S3SettingsScreen(this)));
 				else btn("Connect Google Drive (opens your browser)", x, 72, 260, () -> { note = "Finish signing in in your browser..."; background("wizard-auth", () -> { ClientBridge.drive.authenticate(); ClientBridge.core.cloud.resumePending(); note = "Connected"; found = -1; ClientBridge.toast("CloudVault", "Google Drive connected"); rebuildNext = true; }); }).active = BuiltInOAuth.available();
 				toggle(98, "Upload backups to the cloud", cfg().cloudEnabled, () -> cfg().cloudEnabled = !cfg().cloudEnabled, "Off keeps backups on this computer only.");
 			}
 			case 2 -> {
 				lookForSettings();
 				boolean ok = ClientBridge.provider().isAuthenticated();
-				var use = btn(found > 0 ? "Choose which settings file to use (" + found + " found)" : "Look at settings saved in my cloud...", x, 62, 260, () -> this.minecraft.gui.setScreen(new AccountScreen(this)), "Copies the settings another computer saved: backups, second destination, alerts, sync. Your cloud login stays as it is.");
+				var use = btn(found > 0 ? "Choose which settings file to use (" + found + " found)" : "Look at settings saved in my cloud...", x, 62, 260, () -> Compat.setScreen(this.minecraft, new AccountScreen(this)), "Copies the settings another computer saved: backups, second destination, alerts, sync. Your cloud login stays as it is.");
 				use.active = ok;
 				toggle(88, "Keep my settings in my cloud (account)", cfg().account.enabled, () -> {
 					if (!cfg().account.enabled) background("wizard-acc", () -> { try { ClientBridge.core.account.enable(); note = "Settings file created in your cloud"; } catch (Exception e) { note = "Failed: " + Fmt.clip(e.getMessage(), 50); } rebuildNext = true; });
@@ -78,9 +79,9 @@ public class QuickWizardScreen extends BaseScreen {
 			}
 			case 6 -> {
 				toggle(60, "Send alerts to my phone / chat / e-mail", cfg().alerts.enabled, () -> cfg().alerts.enabled = !cfg().alerts.enabled, "Only when something goes wrong.");
-				btn("Add or edit alert channels...", x, 86, 260, () -> this.minecraft.gui.setScreen(new AlertChannelsScreen(this)));
+				btn("Add or edit alert channels...", x, 86, 260, () -> Compat.setScreen(this.minecraft, new AlertChannelsScreen(this)));
 			}
-			case LAST -> btn("Open Main Settings", cx - 100, 140, 200, () -> { finish(); this.minecraft.gui.setScreen(new CloudVaultScreen(parent)); });
+			case LAST -> btn("Open Main Settings", cx - 100, 140, 200, () -> { finish(); Compat.setScreen(this.minecraft, new CloudVaultScreen(parent)); });
 			default -> { }
 		}
 		btn("< Back", cx - 130, this.height - 26, 70, () -> { step--; note = ""; rebuild(); }).active = step > 0;
@@ -89,9 +90,9 @@ public class QuickWizardScreen extends BaseScreen {
 	}
 
 	private void finish() { ClientBridge.settingsChanged(); }
-	@Override public void onClose() { finish(); this.minecraft.gui.setScreen(parent); }
+	@Override public void onClose() { finish(); Compat.setScreen(this.minecraft, parent); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		centered(g, "Quick setup - step " + (step + 1) + " of " + (LAST + 1), 10, GREY);
 		switch (step) {
 			case 0 -> {

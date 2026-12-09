@@ -1,8 +1,9 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.client.ClientBridge;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -44,7 +45,7 @@ public class EncryptionScreen extends BaseScreen {
 			btn("Encrypt new backups: " + (core().config.encryptionEnabled ? "ON" : "OFF") + " (EXPERIMENTAL)", cx - w / 2, 64, w, () -> {
 				core().config.encryptionEnabled = !core().config.encryptionEnabled; core().saveConfig(); rebuild();
 			});
-			btn("Remove key from this computer", cx - w / 2, 92, w, () -> this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Remove the encryption key?",
+			btn("Remove key from this computer", cx - w / 2, 92, w, () -> Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Remove the encryption key?",
 				List.of("Encrypted backups can then ONLY be opened with your password", "or recovery key. Without them they are lost forever."), "Remove key", true,
 				() -> { try { core().encryption.forget(); core().config.encryptionEnabled = false; core().saveConfig(); } catch (Exception e) { ClientBridge.toast("CloudVault", e.getMessage()); } })));
 		} else if (unlockMode) {
@@ -79,7 +80,7 @@ public class EncryptionScreen extends BaseScreen {
 		});
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int cx = this.width / 2, l = cx - 120, y = 28;
 		if (recoveryKey != null) {
 			centered(g, "SAVE THIS RECOVERY KEY NOW", y, RED); y += 16;

@@ -58,3 +58,6 @@
 - CloudVault account: this computer's settings file in the cloud; new computers set themselves up from it.
 - New UI: ONE Main Settings page everything branches from; breadcrumb top-left on every screen; Setup wizard button top-right on every settings page; Quick and Advanced setup; Separate Pages (Import, Worlds and Reset, View Backups, Compare, Share, Storage usage). Settings are described once in `SettingsRegistry` and rendered by one generic page screen; the Advanced wizard walks every registry page.
 - Old tabbed `SettingsScreen` and `WizardScreen` moved to `reference/` (not compiled).
+
+## 0.2.0
+- Multi-version support: Minecraft 1.20.1 through 26.4 (12 jars). Version-specific code isolated in compat/.

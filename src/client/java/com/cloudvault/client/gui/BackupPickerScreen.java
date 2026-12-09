@@ -1,8 +1,9 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.client.ClientBridge;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.util.*;
@@ -36,13 +37,13 @@ public class BackupPickerScreen extends BaseScreen {
 		int y = 48;
 		for (int i = pageIdx * PAGE; i < Math.min(rows.size(), (pageIdx + 1) * PAGE); i++) {
 			final BackupMetadata b = rows.get(i);
-			btn(Fmt.clip(Fmt.describe(b) + (b.comment == null || b.comment.isBlank() ? "" : "  - " + b.comment), 52), cx - 150, y, 300, () -> { this.minecraft.gui.setScreen(parent); picked.accept(b); });
+			btn(Fmt.clip(Fmt.describe(b) + (b.comment == null || b.comment.isBlank() ? "" : "  - " + b.comment), 52), cx - 150, y, 300, () -> { Compat.setScreen(this.minecraft, parent); picked.accept(b); });
 			y += 22;
 		}
 		btn("< Prev", cx - 150, this.height - 26, 70, () -> { pageIdx = Math.max(0, pageIdx - 1); rebuild(); });
 		btn("Next >", cx - 76, this.height - 26, 70, () -> { pageIdx++; rebuild(); });
-		btn("Cancel", cx + 80, this.height - 26, 70, () -> this.minecraft.gui.setScreen(parent));
+		btn("Cancel", cx + 80, this.height - 26, 70, () -> Compat.setScreen(this.minecraft, parent));
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) { if (rows.isEmpty()) centered(g, "Nothing to pick yet.", 60, GREY); }
+	@Override protected void draw(Gfx g, int mx, int my) { if (rows.isEmpty()) centered(g, "Nothing to pick yet.", 60, GREY); }
 }

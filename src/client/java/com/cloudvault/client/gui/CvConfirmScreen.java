@@ -1,6 +1,7 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -27,8 +28,8 @@ public class CvConfirmScreen extends BaseScreen {
 			btn("[ ] I understand and want to continue", cx - 110, y, 220, () -> { ack = !ack; rebuild(); });
 			y += 28;
 		}
-		btn("Cancel", cx - 105, y, 100, () -> this.minecraft.gui.setScreen(parent));
-		confirmBtn = btn(confirmLabel, cx + 5, y, 100, () -> { this.minecraft.gui.setScreen(parent); onConfirm.run(); });
+		btn("Cancel", cx - 105, y, 100, () -> Compat.setScreen(this.minecraft, parent));
+		confirmBtn = btn(confirmLabel, cx + 5, y, 100, () -> { Compat.setScreen(this.minecraft, parent); onConfirm.run(); });
 		confirmBtn.active = !requireAck || ack;
 	}
 
@@ -37,7 +38,7 @@ public class CvConfirmScreen extends BaseScreen {
 		this.init();
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int y = 40;
 		for (String l : lines) { centered(g, l, y, WHITE); y += 12; }
 		if (requireAck && ack) centered(g, "Confirmed - press the button to continue", 40 + lines.size() * 12 + 4, YELLOW);

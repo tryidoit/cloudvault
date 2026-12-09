@@ -1,11 +1,12 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.config.BackupSettings;
 import com.cloudvault.config.CloudVaultConfig;
 import com.cloudvault.config.WorldSettings;
 import com.google.gson.Gson;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Settings of ONE world: on/off, its own backup settings (opens the Backups pages for that world), cloud sync. */
@@ -34,13 +35,13 @@ public class WorldSettingsScreen extends BaseScreen {
 			w.syncEnabled = !cur; w.lastKnownName = name; ClientBridge.settingsChanged(); rebuild();
 		}, "ON: saved to the cloud sync folder when you leave it and brought to your other computers automatically."); y += 30;
 		for (String sub : new String[]{"When", "Keeping", "Comments"}) {
-			var b = btn("Backups: " + sub + "...", cx - 140, y, 280, () -> this.minecraft.gui.setScreen(new PageScreen(this, PageTree.REG.page("Backups/" + sub), id, name)));
+			var b = btn("Backups: " + sub + "...", cx - 140, y, 280, () -> Compat.setScreen(this.minecraft, new PageScreen(this, PageTree.REG.page("Backups/" + sub), id, name)));
 			b.active = w.useOverride; y += 24;
 		}
 		btn("Done", cx - 50, this.height - 26, 100, this::onClose);
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		WorldSettings w = cfg().worlds.get(id);
 		centered(g, cfg().isWorldDisabled(id) ? "CloudVault is OFF for \"" + name + "\": no backups or uploads." : w != null && w.useOverride ? "The pages below change \"" + name + "\" only." : "This world follows the defaults for all worlds (switch on own settings to edit them).", 26, GREY);
 	}

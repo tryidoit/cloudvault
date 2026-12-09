@@ -5,4 +5,9 @@ pluginManagement {
 		gradlePluginPortal()
 	}
 }
+// Pick the build script for the Minecraft version given with -Pmc=<version> (default: newest release).
+def mcv = settings.providers.gradleProperty('mc').getOrElse('26.3')
+def cfgs = new groovy.json.JsonSlurper().parse(file('versions.json')).versions
+if (!cfgs.containsKey(mcv)) throw new GradleException("Unknown Minecraft version '${mcv}'. See versions.json")
 rootProject.name = 'cloudvault'
+rootProject.buildFileName = "build-${cfgs[mcv].era}.gradle"

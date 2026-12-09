@@ -1,0 +1,50 @@
+// Minecraft 1.20.1 .. 1.21.11 (obfuscated; Mojang mappings + remap). Selected by settings.gradle from versions.json.
+plugins {
+	id 'fabric-loom' version "${loom_version}"
+}
+
+def mcv = project.property('mc')
+def cfg = new groovy.json.JsonSlurper().parse(file('versions.json')).versions[mcv]
+group = project.group
+version = "${project.mod_version}+mc${mcv}"
+base { archivesName = 'cloudvault' }
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		"cloudvault" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+sourceSets.client.java.srcDirs "compat/${cfg.compat}/java", 'compat/stubs/java'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${cfg.minecraft}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${cfg.fabricApi}"
+}
+
+processResources {
+	exclude '**/*.example'
+	def props = [version: project.version.toString(), mcdepends: cfg.depends, javamin: cfg.java.toString()]
+	inputs.properties props
+	filesMatching('fabric.mod.json') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = cfg.java as int }
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.toVersion(cfg.java as int)
+	targetCompatibility = JavaVersion.toVersion(cfg.java as int)
+}
+
+jar {
+	exclude 'com/terraformersmc/**' // compile-only stub of Mod Menu's API
+	def projectName = project.name
+	inputs.property 'projectName', projectName
+	from('LICENSE') { rename { "${it}_$projectName" } }
+}

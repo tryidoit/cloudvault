@@ -1,4 +1,5 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.backup.BackupMetadata;
@@ -6,7 +7,7 @@ import com.cloudvault.backup.BackupMetadata.UploadStatus;
 import com.cloudvault.backup.BackupType;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.util.TimeUtil;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -46,7 +47,7 @@ public class CloudVaultScreen extends BaseScreen {
 		int by = this.height - 100, i = 0;
 		for (String key : PageTree.TOP) {
 			int x = (i % 2 == 0) ? cx - 100 : cx + 1;
-			btn(key, x, by, 99, () -> this.minecraft.gui.setScreen(PageTree.open(this, key)), PageTree.TIPS.get(key));
+			btn(key, x, by, 99, () -> Compat.setScreen(this.minecraft, PageTree.open(this, key)), PageTree.TIPS.get(key));
 			if (i % 2 == 1) by += 24;
 			i++;
 		}
@@ -67,7 +68,7 @@ public class CloudVaultScreen extends BaseScreen {
 		CloudVaultCore core = ClientBridge.core;
 		Runnable go = () -> { if (ClientBridge.saveAndBackup(BackupType.MANUAL)) ClientBridge.toast("CloudVault", "Backup started..."); };
 		if (core.settings().manual.confirmBeforeBackup)
-			this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Save current state?", List.of("Create a backup of \"" + core.currentWorldName() + "\" now?"), "Save", false, go));
+			Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Save current state?", List.of("Create a backup of \"" + core.currentWorldName() + "\" now?"), "Save", false, go));
 		else go.run();
 	}
 
@@ -97,13 +98,13 @@ public class CloudVaultScreen extends BaseScreen {
 	@Override public void tick() { if (++ticks % 40 == 0) refresh(); }
 
 	/** Draws a status line only if it still fits above the buttons; the most important lines come first. */
-	private int line(GuiGraphicsExtractor g, String text, int x, int y, int color, int step) {
+	private int line(Gfx g, String text, int x, int y, int color, int step) {
 		if (y + 9 > this.height - 106) return y;
 		left(g, text, x, y, color);
 		return y + step;
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		CloudVaultCore core = ClientBridge.core;
 		int x = this.width / 2 - 100, y = core.inWorld() ? 98 : 74;
 		boolean off = core.inWorld() && core.isWorldDisabled(core.currentWorldId());

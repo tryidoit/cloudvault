@@ -3,7 +3,7 @@ package com.cloudvault.client.gui;
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.config.CloudVaultConfig;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public class S3SettingsScreen extends BaseScreen {
 
 	@Override public void onClose() { commit(); super.onClose(); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int l = this.width / 2 - 155;
 		left(g, "Endpoint (e.g. https://<account>.r2.cloudflarestorage.com)", l, 40, GREY);
 		left(g, "Region (R2: auto)", l, 78, GREY);

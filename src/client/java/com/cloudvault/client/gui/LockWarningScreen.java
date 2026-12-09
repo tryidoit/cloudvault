@@ -1,8 +1,9 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.lock.LockManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 
 /**
  * Shown when a cloud-synced world is open (or was left unfinished) on another computer. "Leave world" closes it WITHOUT uploading this
@@ -21,10 +22,10 @@ public class LockWarningScreen extends BaseScreen {
 	@Override protected void init() {
 		int cx = this.width / 2, y = this.height / 2 + 24;
 		btn("Leave world (safe)", cx - 105, y, 100, () -> { ClientBridge.core.skipSyncOnLeave(); ClientBridge.leaveWorld(); }, "Closes the world. Nothing is uploaded, so the other computer's newer copy is not overwritten.");
-		btn("Play anyway", cx + 5, y, 100, () -> { this.minecraft.gui.setScreen(null); background("lock-takeover", playAnyway::run); }, "Takes the world over. Changes made on the other computer in the meantime cannot be merged with yours.");
+		btn("Play anyway", cx + 5, y, 100, () -> { Compat.setScreen(this.minecraft, null); background("lock-takeover", playAnyway::run); }, "Takes the world over. Changes made on the other computer in the meantime cannot be merged with yours.");
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int y = this.height / 2 - 50;
 		boolean stale = check.state() == LockManager.State.STALE_OTHER;
 		long mins = Math.max(0, (System.currentTimeMillis() - check.lastSeen()) / 60_000L);

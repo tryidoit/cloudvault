@@ -1,9 +1,10 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.share.ShareManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Share one backup as a link/code that expires. The other person pastes it in Import. Needs the cloud to be connected. */
@@ -20,7 +21,7 @@ public class ShareScreen extends BaseScreen {
 	@Override protected void init() {
 		header();
 		int cx = this.width / 2;
-		btn("Backup: " + (pick == null ? "choose..." : Fmt.clip(Fmt.describe(pick), 40)), cx - 150, 24, 300, () -> this.minecraft.gui.setScreen(new BackupPickerScreen(this, "Pick the backup to share", x -> { pick = x; lastCode = ""; })));
+		btn("Backup: " + (pick == null ? "choose..." : Fmt.clip(Fmt.describe(pick), 40)), cx - 150, 24, 300, () -> Compat.setScreen(this.minecraft, new BackupPickerScreen(this, "Pick the backup to share", x -> { pick = x; lastCode = ""; })));
 		btn("Link works for: " + DAYS[dayIdx] + " day(s) (click)", cx - 150, 48, 300, () -> { dayIdx = (dayIdx + 1) % DAYS.length; rebuild(); }, "After this the link stops working and the shared copy is removed from your cloud.");
 		var mk = btn("Create share", cx - 150, 72, 146, () -> {
 			note = "Creating... (uploads the backup if needed)"; lastCode = "";
@@ -40,7 +41,7 @@ public class ShareScreen extends BaseScreen {
 
 	private void rebuildLater() { this.minecraft.execute(this::rebuild); }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int x = this.width / 2 - 150;
 		if (!note.isEmpty()) left(g, note, x, 100, note.startsWith("Could") ? RED : YELLOW);
 		left(g, "Anyone who has the code can download the world.", x, 112, GREY);

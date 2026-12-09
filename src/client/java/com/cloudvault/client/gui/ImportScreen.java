@@ -1,11 +1,12 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.backup.BackupType;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.cloud.CloudImporter;
 import com.cloudvault.cloud.StorageManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.util.List;
@@ -53,7 +54,7 @@ public class ImportScreen extends BaseScreen {
 	@Override protected void init() {
 		header();
 		int cx = this.width / 2, y = 44;
-		btn("From share code...", cx + 105, 20, 100, () -> this.minecraft.gui.setScreen(new ShareImportScreen(this)), "Paste a code or link someone sent you.");
+		btn("From share code...", cx + 105, 20, 100, () -> Compat.setScreen(this.minecraft, new ShareImportScreen(this)), "Paste a code or link someone sent you.");
 		if (openFolder == null) {
 			for (int i = pageIdx * PAGE; i < Math.min(worlds.size(), (pageIdx + 1) * PAGE); i++) {
 				final var w = worlds.get(i);
@@ -103,7 +104,7 @@ public class ImportScreen extends BaseScreen {
 		return switch (t) { case MANUAL -> GREEN; case SAFETY, PRE_RESET -> YELLOW; default -> WHITE; };
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int cx = this.width / 2, y = 44;
 		if (openFolder == null) {
 			centered(g, "Worlds found in " + ClientBridge.providerName(), 24, GREY);

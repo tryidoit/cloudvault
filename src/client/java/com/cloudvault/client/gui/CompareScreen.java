@@ -1,9 +1,10 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.compare.BackupComparer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.util.ArrayList;
@@ -22,8 +23,8 @@ public class CompareScreen extends BaseScreen {
 	@Override protected void init() {
 		header();
 		int cx = this.width / 2;
-		btn("Older (A): " + (a == null ? "choose..." : Fmt.clip(Fmt.describe(a), 40)), cx - 150, 24, 300, () -> this.minecraft.gui.setScreen(new BackupPickerScreen(this, "Pick backup A", x -> { a = x; result = null; })), "The backup to compare from.");
-		btn("Newer (B): " + (b == null ? "choose..." : Fmt.clip(Fmt.describe(b), 40)), cx - 150, 48, 300, () -> this.minecraft.gui.setScreen(new BackupPickerScreen(this, "Pick backup B", x -> { b = x; result = null; })), "The backup to compare to.");
+		btn("Older (A): " + (a == null ? "choose..." : Fmt.clip(Fmt.describe(a), 40)), cx - 150, 24, 300, () -> Compat.setScreen(this.minecraft, new BackupPickerScreen(this, "Pick backup A", x -> { a = x; result = null; })), "The backup to compare from.");
+		btn("Newer (B): " + (b == null ? "choose..." : Fmt.clip(Fmt.describe(b), 40)), cx - 150, 48, 300, () -> Compat.setScreen(this.minecraft, new BackupPickerScreen(this, "Pick backup B", x -> { b = x; result = null; })), "The backup to compare to.");
 		var go = btn("Compare", cx - 150, 72, 146, () -> {
 			note = "Comparing..."; result = null;
 			background("compare", () -> { try { result = BackupComparer.compare(ClientBridge.core.store, ClientBridge.core.cloud, a, b, true); note = ""; } catch (Exception e) { note = "Could not compare: " + Fmt.clip(e.getMessage(), 60); } });
@@ -33,7 +34,7 @@ public class CompareScreen extends BaseScreen {
 		btn("Done", cx - 50, this.height - 26, 100, this::onClose);
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int x = this.width / 2 - 150, y = 100;
 		if (!note.isEmpty()) { left(g, note, x, y, YELLOW); return; }
 		BackupComparer.Result r = result;

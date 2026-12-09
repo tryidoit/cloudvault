@@ -1,4 +1,5 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.CloudVaultCore;
 import com.cloudvault.client.ClientBridge;
@@ -9,7 +10,7 @@ import com.cloudvault.settings.SettingsRegistry.Kind;
 import com.cloudvault.settings.SettingsRegistry.Root;
 import com.cloudvault.settings.SettingsRegistry.Setting;
 import com.google.gson.Gson;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -89,7 +90,7 @@ public class PageScreen extends BaseScreen {
 		}
 		for (Setting s : page.settings) y = row(s, y);
 		for (PageTree.Entry e : PageTree.extras(page.key())) {
-			btn(e.label(), cx - 130, y, 260, () -> this.minecraft.gui.setScreen(e.open().apply(this)), e.tip()); y += TOGGLE;
+			btn(e.label(), cx - 130, y, 260, () -> Compat.setScreen(this.minecraft, e.open().apply(this)), e.tip()); y += TOGGLE;
 		}
 		inContent = false;
 		int viewH = this.height - 34 - TOP;
@@ -166,7 +167,7 @@ public class PageScreen extends BaseScreen {
 		int next = Math.max(s.min, Math.min(s.max, cur + step));
 		if (next == cur) return;
 		if (s.path.endsWith(".retention") && next == 0 && cur != 0) {
-			this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Warning", List.of("Keeping only the newest backup means there is no older one", "to fall back on if the newest turns out to be damaged."), "Use 0", false, () -> { s.set(rootFor(s), 0); changed(); }));
+			Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Warning", List.of("Keeping only the newest backup means there is no older one", "to fall back on if the newest turns out to be damaged."), "Use 0", false, () -> { s.set(rootFor(s), 0); changed(); }));
 			return;
 		}
 		s.set(rootFor(s), next); changed();
@@ -177,7 +178,7 @@ public class PageScreen extends BaseScreen {
 	/** Mouse-wheel events (hooked in CloudVaultClient). @return true when the wheel was used */
 	public boolean onWheel(double vertical) { if (maxScroll <= 0 || vertical == 0) return false; scrollBy(vertical > 0 ? -1 : 1); return true; }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int x = this.width / 2 - 130;
 		for (var e : labels.entrySet()) { int y = e.getKey(); if (y >= TOP - 4 && y + 10 <= this.height - 34) left(g, e.getValue().get(), x, y, WHITE); }
 		boolean world = worldId() != null && hasBackupSettings();

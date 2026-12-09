@@ -1,10 +1,11 @@
 package com.cloudvault.client.gui;
+import com.cloudvault.client.compat.Compat;
 
 import com.cloudvault.backup.BackupFilter;
 import com.cloudvault.backup.BackupMetadata;
 import com.cloudvault.backup.BackupType;
 import com.cloudvault.client.ClientBridge;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.nio.file.Files;
@@ -58,10 +59,10 @@ public class BackupBrowserScreen extends BaseScreen {
 		int y = 52;
 		for (int i = pageIdx * PAGE; i < Math.min(rows.size(), (pageIdx + 1) * PAGE); i++) {
 			final BackupMetadata b = rows.get(i);
-			btn("Info", cx + 5, y + 4, 46, () -> this.minecraft.gui.setScreen(new BackupDetailsScreen(this, b)));
-			btn("Restore", cx + 53, y + 4, 56, () -> this.minecraft.gui.setScreen(new RestoreScreen(this, b)));
+			btn("Info", cx + 5, y + 4, 46, () -> Compat.setScreen(this.minecraft, new BackupDetailsScreen(this, b)));
+			btn("Restore", cx + 53, y + 4, 56, () -> Compat.setScreen(this.minecraft, new RestoreScreen(this, b)));
 			btn("Export", cx + 111, y + 4, 62, () -> download(b), "Saves a normal ZIP of this backup into .minecraft/cloudvault/exports (downloaded and decrypted first if needed).");
-			btn("Delete", cx + 175, y + 4, 46, () -> this.minecraft.gui.setScreen(new CvConfirmScreen(this, "Delete backup?",
+			btn("Delete", cx + 175, y + 4, 46, () -> Compat.setScreen(this.minecraft, new CvConfirmScreen(this, "Delete backup?",
 				b.pinned ? List.of("This backup is PINNED.", "Permanently delete it from this computer and the cloud?", date(b) + "  " + b.backupType.label()) : List.of("Permanently delete this backup from this computer and the cloud?", date(b) + "  " + b.backupType.label()), "Delete", false, () -> delete(b))));
 			y += 32;
 		}
@@ -99,7 +100,7 @@ public class BackupBrowserScreen extends BaseScreen {
 	}
 	static String integrity(BackupMetadata b) { return b.localVerified ? "Verified" : "Unverified"; }
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		int cx = this.width / 2, y = 52;
 		if (rows.isEmpty()) {
 			centered(g, filter == BackupFilter.Filter.ALL ? "No backups yet." : "No backups match this filter.", 80, GREY);

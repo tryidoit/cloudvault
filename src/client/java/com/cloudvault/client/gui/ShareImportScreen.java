@@ -2,7 +2,7 @@ package com.cloudvault.client.gui;
 
 import com.cloudvault.client.ClientBridge;
 import com.cloudvault.share.ShareManager;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.cloudvault.client.compat.Gfx;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -48,7 +48,7 @@ public class ShareImportScreen extends BaseScreen {
 		});
 	}
 
-	@Override protected void draw(GuiGraphicsExtractor g, int mx, int my) {
+	@Override protected void draw(Gfx g, int mx, int my) {
 		centered(g, "Paste the share code or link (it starts with cvshare1: or https://)", 38, GREY);
 		if (!note.isEmpty()) centered(g, note, 112, note.startsWith("Failed") ? RED : note.startsWith("Imported") ? GREEN : YELLOW);
 		centered(g, "Only import worlds from people you trust.", 130, GREY);
