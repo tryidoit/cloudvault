@@ -20,3 +20,4 @@ src/main/resources/cloudvault-oauth.properties
 outc/
 reference/*.class
 build-logs/
+dist/

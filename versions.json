@@ -309,9 +309,9 @@
    "era": "modern",
    "compat": "mc264",
    "java": 25,
-   "fabricApi": "0.169.2+26.4",
-   "minecraft": "26.4-rc-2",
-   "depends": ">=26.4-",
+   "fabricApi": "0.169.3+26.4",
+   "minecraft": "26.4",
+   "depends": ">=26.4 <26.5-",
    "group": "26.4"
   }
  }
